@@ -74,6 +74,7 @@ nav a:hover{color:var(--gold)}
 footer{background:#140d07;color:#9c8a72;text-align:center;padding:28px 20px;font-size:.85rem}
 /* EDITOR */
 #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:100;background:#1c140c;border:1px solid var(--gold);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:calc(100% - 20px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#bar{display:none}body.admin #bar{display:flex}
 #bar button{background:#2b1d12;color:#f7f1e6;border:1px solid rgba(217,164,65,.5);border-radius:9px;padding:8px 12px;font:600 .8rem Inter,sans-serif;cursor:pointer}
 #bar button.on{background:var(--gold);color:#1c140c}
 #bar .ed{display:none}
@@ -254,6 +255,7 @@ function setEdit(on){
  if(!on){site.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));sel=null;save();toast('Saved in this browser')}
 }
 wire();
+if(location.hash==='#edit')document.body.classList.add('admin');
 document.getElementById('tEdit').onclick=()=>setEdit(!editing);
 site.addEventListener('input',()=>{if(editing)save()});
 site.addEventListener('click',e=>{
