@@ -136,6 +136,9 @@ body.adminmode #site,body.adminmode #bar{display:none}
 .adm th{background:var(--chip);text-align:left;padding:8px}
 .adm td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
 .adm tr.emr td{background:rgba(192,57,43,.12)}
+.chip{cursor:pointer;transition:background .2s}
+.chip.on{background:var(--gold);color:#1c140c}
+.chipinfo{margin-top:18px;background:rgba(247,241,230,.08);border:1px solid rgba(217,164,65,.4);border-radius:12px;padding:14px 18px;color:#f1e7d6;max-width:720px}
 #bar{display:none}body.admin #bar{display:flex}
 #bar button{background:#2b1d12;color:#f7f1e6;border:1px solid rgba(217,164,65,.5);border-radius:9px;padding:8px 12px;font:600 .8rem Inter,sans-serif;cursor:pointer}
 #bar button.on{background:var(--gold);color:#1c140c}
@@ -237,6 +240,7 @@ nav ul.open{display:flex}.menu-btn{display:block}
 <h2 class="section-title">Our Values &amp; the Bill of Rights</h2>
 <p class="lead">We uphold the Bill of Rights in everything we do.</p>
 <div class="chips"><span class="chip">Respect</span><span class="chip">Accountability</span><span class="chip">Ubuntu</span><span class="chip">No Violence</span><span class="chip">No Silence</span></div>
+<p class="chipinfo" id="chipInfo">👆 Tap a value to see what it means.</p>
 <div class="rights">
 <div class="right"><b>Section 9 — Equality</b><p>Women, men, boys and girls are equal.</p></div>
 <div class="right"><b>Section 10 — Dignity</b><p>No one deserves to be beaten, raped, or humiliated.</p></div>
@@ -537,6 +541,8 @@ av.addEventListener('change',async e=>{
  const f=e.target.dataset.f;if(f){A[f]=f==='em'?e.target.checked:e.target.value;adminDraw();return}
  const r=e.target.dataset.st;if(r){const b=A.list.find(x=>x.ref===r);try{await setStatus(b,e.target.value);toast('Status updated')}catch(x){toast('Could not update')}adminDraw()}});
 window.addEventListener('hashchange',route);
+const VAL={Respect:'Treating every person with dignity: listening, valuing others and never looking down on anyone.',Accountability:'Owning our actions and answering for them. We call out abuse when we see it and never protect a perpetrator.',Ubuntu:'“I am because we are.” Our humanity is tied to others, so we care for one another as one community.','No Violence':'We never hit, rape or abuse, and we teach boys to handle anger and conflict without violence.','No Silence':'If we see GBV, we speak up and report it. Staying quiet protects the abuser, not the victim.'};
+document.addEventListener('click',e=>{const c=e.target.closest('.chip'),p=document.getElementById('chipInfo');if(!c||!p||editing)return;const k=c.textContent.trim();if(!VAL[k])return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));p.innerHTML='<strong>'+k+'</strong> — '+VAL[k]});
 skeleton();loadMonth();route();
 </script>
 </body>
