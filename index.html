@@ -466,7 +466,9 @@ async function addMember(m){m.ref='MB'+Math.random().toString(36).slice(2,7).toU
  if(fdb)await fdb.collection('members').doc(m.ref).set(m);else{const D=ld();D.members=D.members||[];D.members.push(m);sv(D)}return m.ref}
 async function listMembers(){if(fdb){const s=await fdb.collection('members').get();return s.docs.map(d=>d.data())}return ld().members||[]}
 async function setMemberStatus(m,st){if(fdb)await fdb.collection('members').doc(m.ref).update({status:st});else{const D=ld(),x=(D.members||[]).find(y=>y.ref===m.ref);if(x)x.status=st;sv(D)}m.status=st}
-const FOUNDERS=[{ref:'FOUNDER',name:'Sello Phillip Mothibi',role:'Founder & Director',phone:'',email:'',area:'Potchefstroom',joined:'2026-11-06',status:'Active',fixed:true}];
+const FOUNDERS=[{ref:'FOUNDER',name:'Sello Phillip Mothibi',role:'Founder & Director',phone:'',email:'',area:'Potchefstroom',joined:'2026-11-06',status:'Active',fixed:true},
+{ref:'DIR2',name:'Martin Buti Molebatsi',role:'Director',phone:'',email:'',area:'Potchefstroom',joined:'2026-11-06',status:'Active',fixed:true},
+{ref:'DIR3',name:'Motshegoa Suzan Tlotleng',role:'Director',phone:'',email:'',area:'Potchefstroom',joined:'2026-11-06',status:'Active',fixed:true}];
 async function joinSave(f){
  const g=n=>f.elements[n]?f.elements[n].value.trim():'';
  const m={name:g('Full name'),age:g('Age'),role:g('Joining as'),phone:g('Cellphone'),email:g('Email'),area:g('Area'),guardian:g('Parent or guardian'),message:g('Message'),joined:ymd(new Date())};
@@ -486,7 +488,7 @@ function membersDraw(){
  av.innerHTML=`<div class='ahead'><h2>Admin — Members</h2><div><button id='aRef'>↻ Refresh</button>${fdb?`<button id='aOut'>Log out</button>`:''}<a class='lnk' href='#'>← Site</a></div></div>${tabsHtml()}
 <div class='stats'><div class='stat'><b>${all.length}</b>Total members</div><div class='stat'><b>${A.ml.filter(m=>m.status==='New').length}</b>New (not reviewed)</div><div class='stat'><b>${A.ml.filter(m=>(m.joined||'').startsWith(mo)).length}</b>Joined this month</div></div>
 <div class='flt'><div><label>Search</label><input data-mq value='${esc(A.mq||'')}' placeholder='Name, phone or area'></div></div>
-<div class='tw'><table><tr><th>Name</th><th>Role</th><th>Contact</th><th>Area</th><th>Joined</th><th>Status</th></tr>${L.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.age?'<br><small>Age '+esc(m.age)+'</small>':''}${m.guardian?'<br><small>Guardian: '+esc(m.guardian)+'</small>':''}</td><td>${esc(m.role)}</td><td>${m.phone?`<a href='tel:${esc(m.phone)}'>${esc(m.phone)}</a>`:''}${m.email?'<br>'+esc(m.email):''}</td><td>${esc(m.area)}</td><td>${esc(m.joined)}</td><td>${m.fixed?'<b>Founder</b>':`<select data-ms='${esc(m.ref)}'>${ST.map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select>`}</td></tr>`).join('')}</table></div>
+<div class='tw'><table><tr><th>Name</th><th>Role</th><th>Contact</th><th>Area</th><th>Joined</th><th>Status</th></tr>${L.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.age?'<br><small>Age '+esc(m.age)+'</small>':''}${m.guardian?'<br><small>Guardian: '+esc(m.guardian)+'</small>':''}</td><td>${esc(m.role)}</td><td>${m.phone?`<a href='tel:${esc(m.phone)}'>${esc(m.phone)}</a>`:''}${m.email?'<br>'+esc(m.email):''}</td><td>${esc(m.area)}</td><td>${esc(m.joined)}</td><td>${m.fixed?'<b>Active</b>':`<select data-ms='${esc(m.ref)}'>${ST.map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select>`}</td></tr>`).join('')}</table></div>
 <h3 style='font-family:Cinzel,serif;margin:18px 0 6px'>Add a member manually</h3>
 <div class='flt'><div><label>Full name</label><input id='nmN'></div><div><label>Phone</label><input id='nmP' type='tel'></div><div><label>Role</label><input id='nmR' placeholder='e.g. Member'></div><div><label>Area</label><input id='nmA'></div></div><button class='go' id='nmGo'>Add member</button>`}
 /* ---- booking widget ---- */
