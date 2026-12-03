@@ -140,6 +140,7 @@ body.adminmode #site,body.adminmode #bar{display:none}
 .chip.on{background:var(--gold);color:#1c140c}
 .chipinfo{margin-top:18px;background:rgba(247,241,230,.08);border:1px solid rgba(217,164,65,.4);border-radius:12px;padding:14px 18px;color:#f1e7d6;max-width:720px}
 .lang{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:5px 12px;font:600 .8rem Inter,sans-serif;cursor:pointer}
+.tabon{background:var(--gold)!important;color:#1c140c!important}
 #bar{display:none}body.admin #bar{display:flex}
 #bar button{background:#2b1d12;color:#f7f1e6;border:1px solid rgba(217,164,65,.5);border-radius:9px;padding:8px 12px;font:600 .8rem Inter,sans-serif;cursor:pointer}
 #bar button.on{background:var(--gold);color:#1c140c}
@@ -332,7 +333,7 @@ nav ul.open{display:flex}.menu-btn{display:block}
 <div class="modal" id="mMember"><div class="mbox"><button class="x" data-close aria-label="Close">×</button>
 <h2>Become a Member</h2>
 <p class="intro">Open to men and boys from age 12, and to women who support the mission as allies and patrons. Meetings: every 1st Saturday of the month, 10:00.</p>
-<form data-subject="New membership application">
+<form id="fMember" data-subject="New membership application">
 <label>Full name *</label><input name="Full name" required>
 <div class="row"><div><label>Age *</label><input name="Age" type="number" min="12" max="120" required></div>
 <div><label>I am joining as *</label><select name="Joining as" required><option value="">Choose…</option><option>Man</option><option>Boy (12–17)</option><option>Woman ally / patron</option><option>Partner organisation / volunteer</option></select></div></div>
@@ -398,7 +399,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 const collect=f=>[...f.elements].filter(x=>x.name&&(x.type!=='checkbox'||x.checked)).map(x=>x.name+': '+(x.type==='checkbox'?'Yes':(x.value||'-'))).join('\n');
 document.querySelectorAll('.modal form').forEach(f=>{
- f.onsubmit=e=>{e.preventDefault();location.href='mailto:bannabakokae5@gmail.com?subject='+encodeURIComponent(f.dataset.subject)+'&body='+encodeURIComponent(collect(f)+'\n\n(Sent from the Banna Ba Ko Kae website)');toast('Your email app opened — press Send')};
+ f.onsubmit=e=>{e.preventDefault();if(f.id==='fMember'){joinSave(f);return}location.href='mailto:bannabakokae5@gmail.com?subject='+encodeURIComponent(f.dataset.subject)+'&body='+encodeURIComponent(collect(f)+'\n\n(Sent from the Banna Ba Ko Kae website)');toast('Your email app opened — press Send')};
  f.querySelector('.copy').onclick=async()=>{try{await navigator.clipboard.writeText(collect(f));toast('Details copied')}catch(x){toast('Copy blocked by browser')}};
 });
 wire();
@@ -461,6 +462,33 @@ async function setStatus(b,st){
   await fdb.runTransaction(async t=>{const s=await t.get(dr);if(cancel&&s.exists)t.set(dr,free(s.data()));t.update(br,{status:st})})}
  else{const D=ld();if(cancel)D.days[b.date]=free(D.days[b.date]||{});const x=D.bookings.find(y=>y.ref===b.ref);if(x)x.status=st;sv(D)}
  b.status=st}
+async function addMember(m){m.ref='MB'+Math.random().toString(36).slice(2,7).toUpperCase();m.status=m.status||'New';m.created=Date.now();
+ if(fdb)await fdb.collection('members').doc(m.ref).set(m);else{const D=ld();D.members=D.members||[];D.members.push(m);sv(D)}return m.ref}
+async function listMembers(){if(fdb){const s=await fdb.collection('members').get();return s.docs.map(d=>d.data())}return ld().members||[]}
+async function setMemberStatus(m,st){if(fdb)await fdb.collection('members').doc(m.ref).update({status:st});else{const D=ld(),x=(D.members||[]).find(y=>y.ref===m.ref);if(x)x.status=st;sv(D)}m.status=st}
+const FOUNDERS=[{ref:'FOUNDER',name:'Sello Phillip Mothibi',role:'Founder & Director',phone:'',email:'',area:'Potchefstroom',joined:'2026-11-06',status:'Active',fixed:true}];
+async function joinSave(f){
+ const g=n=>f.elements[n]?f.elements[n].value.trim():'';
+ const m={name:g('Full name'),age:g('Age'),role:g('Joining as'),phone:g('Cellphone'),email:g('Email'),area:g('Area'),guardian:g('Parent or guardian'),message:g('Message'),joined:ymd(new Date())};
+ const btn=f.querySelector('.go');btn.disabled=true;btn.textContent='Saving…';
+ try{const r=await addMember(m);
+  const txt='New member '+r+'\nName: '+m.name+'\nAge: '+m.age+'\nJoining as: '+m.role+'\nPhone: '+m.phone+'\nArea: '+m.area;
+  const wa='https://wa.me/27839557987?text='+encodeURIComponent(txt),em='mailto:bannabakokae5@gmail.com?subject='+encodeURIComponent('New member '+r)+'&body='+encodeURIComponent(txt);
+  let ok=f.querySelector('.ok');if(!ok){ok=document.createElement('div');ok.className='ok';f.appendChild(ok)}
+  ok.innerHTML=`<p class='warn'><strong>✅ Application received</strong> (ref ${r}). Please press a button so we are told straight away.</p><a class='go' style='display:block;text-align:center;text-decoration:none;background:#25D366;color:#083d1f' href='${wa}' target='_blank' rel='noopener'>💬 Send on WhatsApp</a><a class='go' style='display:block;text-align:center;text-decoration:none' href='${em}'>✉️ Send by email</a>`;
+  f.reset()}catch(e){toast('Could not save. Please call us on 082 723 5043.')}
+ btn.disabled=false;btn.textContent='Send application'}
+function tabsHtml(){return `<div style='display:flex;gap:8px;margin-bottom:14px'><button data-tab='bookings' class='${A.tab==='members'?'':'tabon'}'>📅 Bookings</button><button data-tab='members' class='${A.tab==='members'?'tabon':''}'>👥 Members</button></div>`}
+function membersDraw(){
+ const all=FOUNDERS.concat(A.ml.slice().sort((a,b)=>(b.created||0)-(a.created||0)));
+ const q=(A.mq||'').toLowerCase(),L=all.filter(m=>!q||((m.name||'')+' '+(m.phone||'')+' '+(m.area||'')+' '+(m.role||'')).toLowerCase().includes(q));
+ const ST=['New','Active','Inactive'],mo=ymd(new Date()).slice(0,7);
+ av.innerHTML=`<div class='ahead'><h2>Admin — Members</h2><div><button id='aRef'>↻ Refresh</button>${fdb?`<button id='aOut'>Log out</button>`:''}<a class='lnk' href='#'>← Site</a></div></div>${tabsHtml()}
+<div class='stats'><div class='stat'><b>${all.length}</b>Total members</div><div class='stat'><b>${A.ml.filter(m=>m.status==='New').length}</b>New (not reviewed)</div><div class='stat'><b>${A.ml.filter(m=>(m.joined||'').startsWith(mo)).length}</b>Joined this month</div></div>
+<div class='flt'><div><label>Search</label><input data-mq value='${esc(A.mq||'')}' placeholder='Name, phone or area'></div></div>
+<div class='tw'><table><tr><th>Name</th><th>Role</th><th>Contact</th><th>Area</th><th>Joined</th><th>Status</th></tr>${L.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.age?'<br><small>Age '+esc(m.age)+'</small>':''}${m.guardian?'<br><small>Guardian: '+esc(m.guardian)+'</small>':''}</td><td>${esc(m.role)}</td><td>${m.phone?`<a href='tel:${esc(m.phone)}'>${esc(m.phone)}</a>`:''}${m.email?'<br>'+esc(m.email):''}</td><td>${esc(m.area)}</td><td>${esc(m.joined)}</td><td>${m.fixed?'<b>Founder</b>':`<select data-ms='${esc(m.ref)}'>${ST.map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select>`}</td></tr>`).join('')}</table></div>
+<h3 style='font-family:Cinzel,serif;margin:18px 0 6px'>Add a member manually</h3>
+<div class='flt'><div><label>Full name</label><input id='nmN'></div><div><label>Phone</label><input id='nmP' type='tel'></div><div><label>Role</label><input id='nmR' placeholder='e.g. Member'></div><div><label>Area</label><input id='nmA'></div></div><button class='go' id='nmGo'>Add member</button>`}
 /* ---- booking widget ---- */
 const S={y:new Date().getFullYear(),m:new Date().getMonth(),date:'',slot:'',em:false,days:{}};
 const app=document.getElementById('bookApp');
@@ -519,7 +547,7 @@ app.addEventListener('click',e=>{
  if(e.target.dataset.again!==undefined){S.date='';S.slot='';skeleton();loadMonth()}});
 app.addEventListener('change',e=>{if(e.target.id==='bEm'){S.em=e.target.checked;S.slot='';drawCal();drawSlots()}});
 /* ---- admin ---- */
-const av=document.getElementById('adminBody'),A={list:[],when:'upcoming',st:'',em:false};let hooked=false;
+const av=document.getElementById('adminBody'),A={list:[],ml:[],tab:'bookings',mq:'',when:'upcoming',st:'',em:false};let hooked=false;
 let lastPg='';
 function route(){
  const h=location.hash.slice(1),PGS=['about','programmes','values','conduct','join','contact','book','privacy','documents'],a=h==='admin',pg=a?'admin':(PGS.includes(h)?h:(h==='edit'?(lastPg||'home'):'home'));
@@ -542,13 +570,16 @@ function adminLogin(){
 async function adminLoad(){
  av.innerHTML='<p>Loading…</p>';
  try{A.list=await listAll()}catch(e){av.innerHTML='<p>Could not load bookings: '+esc(e.message)+'</p>';return}
+ try{A.ml=await listMembers()}catch(e){A.ml=[]}
  adminDraw()}
 function adminDraw(){
+ if(A.tab==='members'){membersDraw();return}
  const t=ymd(new Date()),live=A.list.filter(b=>b.status!=='Cancelled');
  const L=A.list.filter(b=>(A.when==='all'||(A.when==='today'?b.date===t:b.date>=t))&&(!A.st||b.status===A.st)&&(!A.em||b.em)).sort((a,b)=>a.date.localeCompare(b.date)||(a.em?'0':a.slot).localeCompare(b.em?'0':b.slot));
  const ST=['New','Confirmed','Done','Cancelled'];
  av.innerHTML=`<div class='ahead'><h2>Admin — Bookings</h2><div><button id='aRef'>↻ Refresh</button>${fdb?"<button id='aOut'>Log out</button>":''}<a class='lnk' href='#'>← Site</a></div></div>
 ${fdb?'':"<p class='demo'>Demo mode: showing bookings saved on this device only.</p>"}
+${tabsHtml()}
 <div class='stats'><div class='stat'><b>${live.filter(b=>b.date===t).length}</b>Today</div><div class='stat'><b style='color:#c0392b'>${live.filter(b=>b.em&&b.date>=t).length}</b>Upcoming emergencies</div><div class='stat'><b>${live.filter(b=>b.status==='New').length}</b>New</div><div class='stat'><b>${live.length}</b>Total active</div></div>
 ${(()=>{const g={};live.filter(b=>b.date>=t).forEach(b=>{const x=g[b.date]||(g[b.date]={a:0,p:0,e:0});b.em?x.e++:(b.slot<'1200'?x.a++:x.p++)});const f=(n,m)=>n>=m?"<b style='color:#c0392b'>FULL</b>":n+' / '+m;const r=Object.keys(g).sort().slice(0,10).map(k=>`<tr><td>${k}</td><td>${f(g[k].a,3)}</td><td>${f(g[k].p,3)}</td><td>${f(g[k].e,3)}</td></tr>`).join('');return r?`<h3 style='font-family:Cinzel,serif;margin:6px 0'>Days at a glance</h3><div class='tw' style='margin-bottom:14px'><table style='min-width:0'><tr><th>Date</th><th>Before lunch</th><th>After lunch</th><th>Emergencies</th></tr>${r}</table></div>`:''})()}
 <h3 style='font-family:Cinzel,serif;margin:6px 0'>Who booked</h3>
@@ -560,6 +591,9 @@ av.addEventListener('click',e=>{if(e.target.id==='aRef')adminLoad();if(e.target.
 av.addEventListener('change',async e=>{
  const f=e.target.dataset.f;if(f){A[f]=f==='em'?e.target.checked:e.target.value;adminDraw();return}
  const r=e.target.dataset.st;if(r){const b=A.list.find(x=>x.ref===r);try{await setStatus(b,e.target.value);toast('Status updated')}catch(x){toast('Could not update')}adminDraw()}});
+av.addEventListener('click',async e=>{const t=e.target.dataset.tab;if(t){A.tab=t;adminDraw();return}
+ if(e.target.id==='nmGo'){const v=id=>av.querySelector('#'+id).value.trim(),n=v('nmN');if(!n){toast('Enter a name');return}try{await addMember({name:n,phone:v('nmP'),role:v('nmR')||'Member',area:v('nmA'),joined:ymd(new Date()),status:'Active'});A.ml=await listMembers();membersDraw();toast('Member added')}catch(x){toast('Could not add member')}}});
+av.addEventListener('change',async e=>{if(e.target.dataset.mq!==undefined){A.mq=e.target.value;membersDraw();return}const r=e.target.dataset.ms;if(r){const m=A.ml.find(x=>x.ref===r);try{await setMemberStatus(m,e.target.value);toast('Status updated')}catch(x){toast('Could not update')}membersDraw()}});
 window.addEventListener('hashchange',route);
 const VAL={Respect:'Treating every person with dignity: listening, valuing others and never looking down on anyone.',Accountability:'Owning our actions and answering for them. We call out abuse when we see it and never protect a perpetrator.',Ubuntu:'“I am because we are.” Our humanity is tied to others, so we care for one another as one community.','No Violence':'We never hit, rape or abuse, and we teach boys to handle anger and conflict without violence.','No Silence':'If we see GBV, we speak up and report it. Staying quiet protects the abuser, not the victim.'};
 document.addEventListener('click',e=>{const c=e.target.closest('.chip'),p=document.getElementById('chipInfo');if(!c||!p||editing)return;const k=c.textContent.trim();if(!VAL[k])return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));p.innerHTML='<strong>'+k+'</strong> — '+VAL[k]});
