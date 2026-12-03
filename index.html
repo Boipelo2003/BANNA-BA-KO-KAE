@@ -507,7 +507,9 @@ async function submit(){
  b.time=S.em?'Emergency (09:00–15:00)':SL.find(x=>x[0]===S.slot)[1];
  msg.textContent='Booking…';
  try{const r=await book(b);
-  app.innerHTML=`<div class='card'><h3>✅ Booking received</h3><p>Reference: <strong>${r}</strong></p><p>${b.em?'🚨 Emergency':'Appointment'}: <strong>${esc(b.date)}, ${esc(b.time)}</strong><br>We will contact you on ${esc(b.phone)} to confirm. Please keep your reference.</p><button class='btn btn-gold' style='border:0;cursor:pointer;margin-top:12px' data-again>Make another booking</button></div>`}
+  const txt='New booking '+r+'\n'+(b.em?'EMERGENCY\n':'')+'Date: '+b.date+'\nTime: '+b.time+'\nName: '+b.name+'\nPhone: '+b.phone;
+  const wa='https://wa.me/27839557987?text='+encodeURIComponent(txt),em='mailto:bannabakokae5@gmail.com?subject='+encodeURIComponent('New booking '+r)+'&body='+encodeURIComponent(txt);
+  app.innerHTML=`<div class='card'><h3>✅ Booking received</h3><p>Reference: <strong>${r}</strong></p><p>${b.em?'🚨 Emergency':'Appointment'}: <strong>${esc(b.date)}, ${esc(b.time)}</strong><br>We will contact you on ${esc(b.phone)} to confirm. Please keep your reference.</p><p style='margin-top:14px'><strong>Last step:</strong> please press a button below so we are told about your booking straight away.</p><a class='btn' href='${wa}' target='_blank' rel='noopener' style='background:#25D366;color:#083d1f;margin-top:8px'>💬 Send on WhatsApp</a><a class='btn btn-gold' href='${em}' style='margin-top:8px'>✉️ Send by email</a><br><button class='btn btn-ghost' style='border:1px solid var(--line);color:var(--text);background:none;cursor:pointer;margin-top:12px' data-again>Make another booking</button></div>`}
  catch(err){msg.textContent=(err.message==='taken'||err.message==='full')?'Sorry, that place was just taken. Please choose another.':'Could not save your booking. Please call us on 082 723 5043.';S.slot='';loadMonth()}}
 app.addEventListener('click',e=>{
  const n=e.target.closest('[data-nav]');if(n){S.m+=+n.dataset.nav;if(S.m>11){S.m=0;S.y++}if(S.m<0){S.m=11;S.y--}loadMonth();return}
